@@ -1,0 +1,98 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+/Users/sepideh/Desktop/data-engineer/week8/Aidin_Spark_Lab_01_Student/.venv/lib/python3.15/site-packages/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+26/12/02 17:02:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+=== Initial Physical Plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- HashAggregate (14)
+   +- Exchange (13)
+      +- HashAggregate (12)
+         +- Project (11)
+            +- SortMergeJoin Inner (10)
+               :- Sort (5)
+               :  +- Exchange (4)
+               :     +- Project (3)
+               :        +- Filter (2)
+               :           +- Range (1)
+               +- Sort (9)
+                  +- Exchange (8)
+                     +- Project (7)
+                        +- Range (6)
+
+
+(1) Range
+Output [1]: [id#0L]
+Arguments: Range (0, 1000000, step=1, splits=Some(8))
+
+(2) Filter
+Input [1]: [id#0L]
+Condition : CASE WHEN ((id#0L % 2) = 0) THEN true ELSE isnotnull((id#0L % 100)) END
+
+(3) Project
+Output [2]: [id#0L, CASE WHEN ((id#0L % 2) = 0) THEN 0 ELSE (id#0L % 100) END AS k#1L]
+Input [1]: [id#0L]
+
+(4) Exchange
+Input [2]: [id#0L, k#1L]
+Arguments: hashpartitioning(k#1L, 8), ENSURE_REQUIREMENTS, [plan_id=36]
+
+(5) Sort
+Input [2]: [id#0L, k#1L]
+Arguments: [k#1L ASC NULLS FIRST], false, 0
+
+(6) Range
+Output [1]: [id#2L]
+Arguments: Range (0, 100, step=1, splits=Some(8))
+
+(7) Project
+Output [2]: [id#2L AS k#3L, (id#2L % 7) AS grp#4L]
+Input [1]: [id#2L]
+
+(8) Exchange
+Input [2]: [k#3L, grp#4L]
+Arguments: hashpartitioning(k#3L, 8), ENSURE_REQUIREMENTS, [plan_id=37]
+
+(9) Sort
+Input [2]: [k#3L, grp#4L]
+Arguments: [k#3L ASC NULLS FIRST], false, 0
+
+(10) SortMergeJoin
+Left keys [1]: [k#1L]
+Right keys [1]: [k#3L]
+Join type: Inner
+Join condition: None
+
+(11) Project
+Output [2]: [id#0L, grp#4L]
+Input [4]: [id#0L, k#1L, k#3L, grp#4L]
+
+(12) HashAggregate
+Input [2]: [id#0L, grp#4L]
+Keys [1]: [grp#4L]
+Functions [2]: [partial_count(1), partial_sum(id#0L)]
+Aggregate Attributes [2]: [count#13L, sum#14L]
+Results [3]: [grp#4L, count#15L, sum#16L]
+
+(13) Exchange
+Input [3]: [grp#4L, count#15L, sum#16L]
+Arguments: hashpartitioning(grp#4L, 8), ENSURE_REQUIREMENTS, [plan_id=44]
+
+(14) HashAggregate
+Input [3]: [grp#4L, count#15L, sum#16L]
+Keys [1]: [grp#4L]
+Functions [2]: [count(1), sum(id#0L)]
+Aggregate Attributes [2]: [count(1)#11L, sum(id#0L)#12L]
+Results [3]: [grp#4L AS group_key#5L, count(1)#11L AS cnt#6L, sum(id#0L)#12L AS sum_id#7L]
+
+(15) AdaptiveSparkPlan
+Output [3]: [group_key#5L, cnt#6L, sum_id#7L]
+Arguments: isFinalPlan=false
+
+
+
+Elapsed (action+write): 6.31s | Output: /var/folders/b0/09c9h1_163zcs3b41x_28htr0000gn/T/spark_lab_out_1796220180921_p8_4249
+Verification -> groups=7, total_rows=1000000

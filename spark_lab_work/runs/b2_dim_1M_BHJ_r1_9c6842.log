@@ -1,0 +1,83 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+/Users/sepideh/Desktop/data-engineer/week8/Aidin_Spark_Lab_01_Student/.venv/lib/python3.15/site-packages/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+26/12/02 17:09:33 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+=== Initial Physical Plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (12)
++- HashAggregate (11)
+   +- Exchange (10)
+      +- HashAggregate (9)
+         +- Project (8)
+            +- BroadcastHashJoin Inner BuildRight (7)
+               :- Project (3)
+               :  +- Filter (2)
+               :     +- Range (1)
+               +- BroadcastExchange (6)
+                  +- Project (5)
+                     +- Range (4)
+
+
+(1) Range
+Output [1]: [id#0L]
+Arguments: Range (0, 1000000, step=1, splits=Some(8))
+
+(2) Filter
+Input [1]: [id#0L]
+Condition : isnotnull((id#0L % 1000000))
+
+(3) Project
+Output [2]: [id#0L, (id#0L % 1000000) AS k#1L]
+Input [1]: [id#0L]
+
+(4) Range
+Output [1]: [id#2L]
+Arguments: Range (0, 1000000, step=1, splits=Some(8))
+
+(5) Project
+Output [2]: [id#2L AS k#3L, (id#2L % 7) AS grp#4L]
+Input [1]: [id#2L]
+
+(6) BroadcastExchange
+Input [2]: [k#3L, grp#4L]
+Arguments: HashedRelationBroadcastMode(List(input[0, bigint, false]),false), [plan_id=35]
+
+(7) BroadcastHashJoin
+Left keys [1]: [k#1L]
+Right keys [1]: [k#3L]
+Join type: Inner
+Join condition: None
+
+(8) Project
+Output [2]: [id#0L, grp#4L]
+Input [4]: [id#0L, k#1L, k#3L, grp#4L]
+
+(9) HashAggregate
+Input [2]: [id#0L, grp#4L]
+Keys [1]: [grp#4L]
+Functions [2]: [partial_count(1), partial_sum(id#0L)]
+Aggregate Attributes [2]: [count#13L, sum#14L]
+Results [3]: [grp#4L, count#15L, sum#16L]
+
+(10) Exchange
+Input [3]: [grp#4L, count#15L, sum#16L]
+Arguments: hashpartitioning(grp#4L, 8), ENSURE_REQUIREMENTS, [plan_id=40]
+
+(11) HashAggregate
+Input [3]: [grp#4L, count#15L, sum#16L]
+Keys [1]: [grp#4L]
+Functions [2]: [count(1), sum(id#0L)]
+Aggregate Attributes [2]: [count(1)#11L, sum(id#0L)#12L]
+Results [3]: [grp#4L AS group_key#5L, count(1)#11L AS cnt#6L, sum(id#0L)#12L AS sum_id#7L]
+
+(12) AdaptiveSparkPlan
+Output [3]: [group_key#5L, cnt#6L, sum_id#7L]
+Arguments: isFinalPlan=false
+
+
+
+Elapsed (action+write): 6.83s | Output: /var/folders/b0/09c9h1_163zcs3b41x_28htr0000gn/T/spark_lab_out_1796220580767_p8_4485
+Verification -> groups=7, total_rows=1000000

@@ -1,0 +1,4 @@
+scale,cfg,median_total_s,median_startup_s,median_write_s,median_CPU_s,peakRSS_MiB,shuffle_write_KiB,tasks,reduce_tasks,map_tasks,map_task_max_over_p50
+10M,local[1],26.92,13.767,4.368,37.267,621.211,11.9,9.0,1.0,8.0,5.28
+10M,local[4],29.387,15.38,4.314,37.093,645.383,11.9,9.0,1.0,8.0,1.01
+1M,local[4],27.329,15.988,3.988,35.102,697.488,11.3,9.0,1.0,8.0,1.0

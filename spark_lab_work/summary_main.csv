@@ -1,0 +1,4 @@
+label,median_total_s,min_total_s,max_total_s,median_write_s,min_write_s,max_write_s,median_startup_s,median_CPU_s,median_peakRSS_MiB,reduce_tasks,speedup_total_vs_L1,speedup_write_vs_L1
+local[1] / p8,25.099,24.247,25.68,3.946,3.739,4.149,13.194,35.935,625.75,1,1.0,1.0
+local[4] / p8,27.329,26.148,38.045,3.988,3.719,4.673,15.988,35.102,697.488,1,0.918,0.989
+local[4] / p32,24.583,23.739,25.808,4.143,3.956,4.494,12.476,35.427,611.902,1,1.021,0.952

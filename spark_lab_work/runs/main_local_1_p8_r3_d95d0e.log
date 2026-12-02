@@ -1,0 +1,51 @@
+WARNING: Using incubator modules: jdk.incubator.vector
+Using Spark's default log4j profile: org/apache/spark/log4j2-defaults.properties
+Setting default log level to "WARN".
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+/Users/sepideh/Desktop/data-engineer/week8/Aidin_Spark_Lab_01_Student/.venv/lib/python3.15/site-packages/pyspark/testing/utils.py:127: FutureWarning: PySpark does not yet fully support pandas >= 3.0.0. Some features may not work correctly. It is recommended to use pandas < 3.0.0 for now.
+  require_minimum_pandas_version()
+26/12/02 16:08:53 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+=== Initial Physical Plan ===
+== Physical Plan ==
+AdaptiveSparkPlan (6)
++- HashAggregate (5)
+   +- Exchange (4)
+      +- HashAggregate (3)
+         +- Project (2)
+            +- Range (1)
+
+
+(1) Range
+Output [1]: [id#0L]
+Arguments: Range (0, 1000000, step=1, splits=Some(8))
+
+(2) Project
+Output [2]: [id#0L, (id#0L % 100) AS group_key#1L]
+Input [1]: [id#0L]
+
+(3) HashAggregate
+Input [2]: [id#0L, group_key#1L]
+Keys [1]: [group_key#1L]
+Functions [2]: [partial_count(1), partial_sum(id#0L)]
+Aggregate Attributes [2]: [count#8L, sum#9L]
+Results [3]: [group_key#1L, count#10L, sum#11L]
+
+(4) Exchange
+Input [3]: [group_key#1L, count#10L, sum#11L]
+Arguments: hashpartitioning(group_key#1L, 8), ENSURE_REQUIREMENTS, [plan_id=15]
+
+(5) HashAggregate
+Input [3]: [group_key#1L, count#10L, sum#11L]
+Keys [1]: [group_key#1L]
+Functions [2]: [count(1), sum(id#0L)]
+Aggregate Attributes [2]: [count(1)#6L, sum(id#0L)#7L]
+Results [3]: [group_key#1L, count(1)#6L AS cnt#2L, sum(id#0L)#7L AS sum_id#3L]
+
+(6) AdaptiveSparkPlan
+Output [3]: [group_key#1L, cnt#2L, sum_id#3L]
+Arguments: isFinalPlan=false
+
+
+
+Elapsed (action+write): 4.04s | Output: /var/folders/b0/09c9h1_163zcs3b41x_28htr0000gn/T/spark_lab_out_1796216939942_p8_1795
+Verification -> groups=100, total_rows=1000000
